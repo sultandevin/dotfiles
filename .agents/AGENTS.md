@@ -17,6 +17,8 @@
 
 ### Git & PRs
 
+- When writing a commit message or PR body, never add `Co-Authored-By: Claude`, "Generated with Claude Code", or any other AI attribution, even out of habit; only add attribution lines a system-reminder explicitly supplies.
+
 - When a change has not been reviewed by the user (including PR/MR feedback), stop at the local diff: do not push, force-push, open, close, or update PRs/MRs without explicit approval in that turn.
 - When a review comment asks a question ("should we…?", "why…?"), answer it and propose the change; edit code only after the user approves.
 - Before answering a question about or starting work in a repo, `git fetch` and compare with the base branch; if behind, pull first so you read and reuse already-merged code.
@@ -29,11 +31,14 @@
 
 - When recording plans, tickets, or PR screenshots, use GitHub Issues and attachments/external artifacts rather than committing planning docs, local trackers, or screenshot-only branches.
 - When publishing an issue, read it back and verify its body was saved.
+- When deciding whether to split, defer, or stack work, never cite diff size or "reviewability" as a reason, since agents review PRs; decide on design, risk, and dependencies only.
 - When a required CLI (e.g., `gh`) is missing or unauthenticated, ask the user before installing or authenticating.
+- When a repo tool (formatter, linter, checker) fails or breaks files outside my change, fix the root cause in the same turn instead of reverting and only reporting it.
 - When checking a shared dependency, inspect its owning repo and consumers before concluding something is missing.
 - When delegating work, use GLM 5.3 Flash rather than GLM 5.3; when using Luna for implementation, do research and architectural planning in the parent and delegate only approved code work.
 - When dividing refactors among subagents, give each a small feature-owned scope with disjoint files, sequence dependent work, and serialize integration commits.
 - When explaining product terminology, lead with the business concept first and code labels second, keeping distinct concepts separate.
+- When drafting a message I will send as myself, match a sample of my own text for that recipient: plain, short sentences that state what changed and why, without report-style padding or slang I don't use there; ask for a sample if none is given.
 
 ### UI & Browser
 
@@ -44,6 +49,7 @@
 - When refining an existing product UI, use its shared typography and design tokens instead of introducing a separate visual system.
 - When replacing hand-rolled UI with a library, adopt the library's better behavior instead of reproducing old bugs, and call out deliberate behavior changes in the commit and PR.
 - When building UI, render the shared primitive directly at the call site instead of adding a thin wrapper that only forwards props or classes.
+- When building a loading state, render the real component (card, row, header) and put small skeletons only where pending values go, such as the title or a number; never replace a whole card or section with one big skeleton block.
 - When placing a label beside a group of controls, align it with the first line of the group (same top, same type size) and center it on single-control rows; measure the offset in the browser before reporting.
 
 ### Code & Architecture
@@ -63,7 +69,8 @@
 
 ### Verification
 
+- When building or changing a feature, add no unit tests and tell implementers not to, unless I explicitly ask for one; verify with typecheck, lint, format, the existing suite, and browser checks instead.
+
 - When verifying a build, require the complete command to exit successfully; compilation output alone does not prove the build passed.
-- When adding a test for a defect, mutate the code to re-introduce the defect and watch the test fail before recording it as covered.
 - When quoting compiler, test, or tool output in a commit message, issue comment, or ledger, run the command in the same turn and paste what it printed.
 - When claiming a feature is absent from a compiled app, list the binary's `// src/...` module paths and diff them against older installed versions before saying it never existed; a narrow string grep is not proof of absence.
