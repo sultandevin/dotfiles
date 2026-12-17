@@ -11,3 +11,5 @@
 	insteadOf = https://gitlab.glints.com/
 [init]
 	defaultBranch = main
+[include]
+	path = ~/.gitconfig.local

@@ -8,8 +8,8 @@ set -euo pipefail
 #
 # Architecture:
 #   ~/dotfiles/.agents/skills/*  --[per-skill symlinks]-->  ~/.agents/skills/
-#   ~/.claude/skills, ~/.config/opencode/skills,
-#   ~/.pi/agent/skills, ~/.gemini/config/skills  --[dir symlink]-->  ~/.agents/skills
+#   ~/.claude/skills, ~/.gemini/config/skills  --[dir symlink]-->  ~/.agents/skills
+#   (Codex, OpenCode, and Pi all read ~/.agents/skills natively.)
 #
 # Unmanaged/CLI-installed skills in ~/.agents/skills/ are left untouched and
 # stay outside this git repo, while remaining visible to every harness.
@@ -89,13 +89,23 @@ for skill in "$AGENTS_DIR"/skills/*/; do
     log "Linked: $dest"
 done
 
-# 3. Directory-symlink each harness's skills dir to the hub (~/.agents/skills)
+# 3. Directory-symlink harnesses that don't read ~/.agents/skills natively
+#    (Codex, OpenCode, and Pi all discover ~/.agents/skills natively.)
 HARNESS_SKILL_DIRS=(
     "$HOME/.claude/skills"
-    "$HOME/.config/opencode/skills"
-    "$HOME/.pi/agent/skills"
     "$HOME/.gemini/config/skills"
 )
+
+# Remove legacy redundant dir symlinks for harnesses that natively read ~/.agents/skills
+for legacy_dir in \
+    "$HOME/.config/opencode/skills" \
+    "$HOME/.pi/agent/skills"
+do
+    if [[ -L "$legacy_dir" && "$(readlink "$legacy_dir")" == "$HUB_SKILLS" ]]; then
+        rm "$legacy_dir"
+        log "Removed redundant dir symlink: $legacy_dir"
+    fi
+done
 
 for dir in "${HARNESS_SKILL_DIRS[@]}"; do
     if [[ -L "$dir" ]]; then

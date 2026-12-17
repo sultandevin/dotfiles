@@ -200,3 +200,7 @@ export SSH_AUTH_SOCK="$HOME/.ssh/bitwarden-agent.sock"
 
 
 alias yarn="corepack yarn"
+alias skill-add="$HOME/dotfiles/add-skill.sh"
+
+# Machine-local overrides (untracked)
+[[ -f "$HOME/.zshrc.local" ]] && source "$HOME/.zshrc.local"

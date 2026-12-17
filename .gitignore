@@ -14,3 +14,6 @@ id_ed25519
 
 # Neovim transient data
 .nvimlog
+
+# Machine-local agent configs
+.agents/git-identities.json
