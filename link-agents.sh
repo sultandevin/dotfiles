@@ -1,19 +1,46 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Links the managed agent config into ~/.agents and each harness's global skill
-# directory, and points every agent that reads global instructions at the single
-# copy in this repo.
+# Links the managed agent config into ~/.agents (the single real hub directory),
+# points every agent that reads global instructions at the single AGENTS.md copy
+# in this repo, and directory-symlinks each harness's global skills folder to
+# ~/.agents/skills.
 #
-# stow cannot do this: a hidden package name is silently mangled (stow strips
-# the dot and links the contents into $HOME/skills), and stow always flattens
-# package contents into the target root, so it cannot produce one symlink per
-# skill directory. Unmanaged skills in target directories are left alone.
+# Architecture:
+#   ~/dotfiles/.agents/skills/*  --[per-skill symlinks]-->  ~/.agents/skills/
+#   ~/.claude/skills, ~/.config/opencode/skills,
+#   ~/.pi/agent/skills, ~/.gemini/config/skills  --[dir symlink]-->  ~/.agents/skills
+#
+# Unmanaged/CLI-installed skills in ~/.agents/skills/ are left untouched and
+# stay outside this git repo, while remaining visible to every harness.
+
+QUIET=0
+if [[ "${1:-}" == "--quiet" || "${1:-}" == "-q" ]]; then
+    QUIET=1
+fi
+
+log() {
+    if [[ "$QUIET" -eq 0 ]]; then
+        echo "$@"
+    fi
+}
 
 DOTFILES_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 AGENTS_DIR="$DOTFILES_DIR/.agents"
 TARGET="$HOME/.agents"
+HUB_SKILLS="$TARGET/skills"
 
+# Ensure git hooks (post-merge, post-rewrite) are active in this repo so future
+# pulls automatically refresh symlinks.
+if [[ -d "$DOTFILES_DIR/.git" && -d "$DOTFILES_DIR/.githooks" ]]; then
+    current_hooks="$(git -C "$DOTFILES_DIR" config --get core.hooksPath 2>/dev/null || true)"
+    if [[ "$current_hooks" != ".githooks" ]]; then
+        git -C "$DOTFILES_DIR" config core.hooksPath .githooks
+        log "Configured git core.hooksPath = .githooks"
+    fi
+fi
+
+# 1. Link global AGENTS.md / CLAUDE.md instructions
 for path in \
     "$TARGET/AGENTS.md" \
     "$HOME/AGENTS.md" \
@@ -23,32 +50,94 @@ for path in \
     "$HOME/.claude/CLAUDE.md"
 do
     if [[ -e "$path" && ! -L "$path" ]]; then
-        echo "Refusing to overwrite $path: not a symlink" >&2
-        exit 1
+        echo "Warning: skipping $path (real file exists, not a symlink)" >&2
+        continue
     fi
     mkdir -p "$(dirname "$path")"
     ln -sfn "$AGENTS_DIR/AGENTS.md" "$path"
-    echo "Linked: $path"
+    log "Linked: $path"
 done
 
-SKILL_TARGETS=(
-    "$TARGET/skills"
+# 2. Populate the hub directory (~/.agents/skills) with per-skill symlinks
+if [[ -L "$HUB_SKILLS" ]]; then
+    echo "Warning: $HUB_SKILLS is a symlink; expected a real hub directory." >&2
+    exit 1
+fi
+mkdir -p "$HUB_SKILLS"
+
+# Prune broken symlinks in the hub that previously pointed into this dotfiles repo
+shopt -s nullglob dotglob
+for entry in "$HUB_SKILLS"/*; do
+    if [[ -L "$entry" && ! -e "$entry" ]]; then
+        link_target="$(readlink "$entry")"
+        if [[ "$link_target" == "$AGENTS_DIR/skills/"* ]]; then
+            rm "$entry"
+            log "Pruned stale symlink: $entry"
+        fi
+    fi
+done
+shopt -u dotglob
+
+for skill in "$AGENTS_DIR"/skills/*/; do
+    name="$(basename "$skill")"
+    dest="$HUB_SKILLS/$name"
+    if [[ -e "$dest" && ! -L "$dest" ]]; then
+        echo "Warning: skipping $dest (real file/dir exists, not overwriting)" >&2
+        continue
+    fi
+    ln -sfn "${skill%/}" "$dest"
+    log "Linked: $dest"
+done
+
+# 3. Directory-symlink each harness's skills dir to the hub (~/.agents/skills)
+HARNESS_SKILL_DIRS=(
     "$HOME/.claude/skills"
     "$HOME/.config/opencode/skills"
     "$HOME/.pi/agent/skills"
     "$HOME/.gemini/config/skills"
 )
 
-for dir in "${SKILL_TARGETS[@]}"; do
-    mkdir -p "$dir"
-    for skill in "$AGENTS_DIR"/skills/*/; do
-        name="$(basename "$skill")"
-        dest="$dir/$name"
-        if [[ -e "$dest" && ! -L "$dest" ]]; then
-            echo "Refusing to overwrite $dest: not a symlink" >&2
-            exit 1
+for dir in "${HARNESS_SKILL_DIRS[@]}"; do
+    if [[ -L "$dir" ]]; then
+        if [[ "$(readlink "$dir")" == "$HUB_SKILLS" ]]; then
+            log "OK (dir symlink): $dir -> $HUB_SKILLS"
+            continue
         fi
-        ln -sfn "${skill%/}" "$dest"
-        echo "Linked: $dest"
-    done
+        ln -sfn "$HUB_SKILLS" "$dir"
+        log "Updated dir symlink: $dir -> $HUB_SKILLS"
+        continue
+    fi
+
+    if [[ -d "$dir" ]]; then
+        # Only auto-convert if the directory contains no real (non-symlink) entries
+        real_entries=()
+        shopt -s nullglob dotglob
+        for item in "$dir"/*; do
+            if [[ ! -L "$item" ]]; then
+                real_entries+=("$(basename "$item")")
+            fi
+        done
+        shopt -u dotglob
+
+        if [[ "${#real_entries[@]}" -gt 0 ]]; then
+            echo "Warning: $dir is a real directory with non-symlink entries (${real_entries[*]}). Move them into $HUB_SKILLS and re-run." >&2
+            continue
+        fi
+
+        # Safe to remove symlink-only entries and convert to a directory symlink
+        shopt -s nullglob dotglob
+        for item in "$dir"/*; do
+            rm "$item"
+        done
+        shopt -u dotglob
+        rmdir "$dir"
+    elif [[ -e "$dir" ]]; then
+        echo "Warning: skipping $dir (exists and is not a directory/symlink)" >&2
+        continue
+    fi
+
+    mkdir -p "$(dirname "$dir")"
+    ln -sfn "$HUB_SKILLS" "$dir"
+    log "Linked dir: $dir -> $HUB_SKILLS"
 done
+shopt -u nullglob

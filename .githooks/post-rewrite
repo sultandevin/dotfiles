@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Handles `git pull --rebase` (which triggers post-rewrite rather than post-merge)
+if [[ "${1:-}" == "rebase" ]]; then
+    REPO_ROOT="$(git rev-parse --show-toplevel)"
+    if [[ -x "$REPO_ROOT/link-agents.sh" ]]; then
+        "$REPO_ROOT/link-agents.sh" --quiet
+    fi
+fi
