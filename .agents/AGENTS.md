@@ -22,7 +22,7 @@
 - When a change has not been reviewed by the user (including PR/MR feedback), stop at the local diff: do not push, force-push, open, close, or update PRs/MRs without explicit approval in that turn.
 - When a review comment asks a question ("should we…?", "why…?"), answer it and propose the change; edit code only after the user approves.
 - Before answering a question about or starting work in a repo, `git fetch` and compare with the base branch; if behind, pull first so you read and reuse already-merged code.
-- When syncing feature branches with a base branch, merge the base into the lowest affected branch; use rebase only for stacked feature branches.
+- When syncing a feature branch with its base branch, rebase it onto the base (company convention) instead of merging the base in; for stacked branches, rebase the lowest affected branch and restack the ones above it.
 - When merging stacked PRs on GitHub, merge-async swallows the entire downstack—including promotion PRs like staging→main—and lands everything on the stack root, not the intermediate base. Map the full downstack to the default branch first; to land a stack on an intermediate base, merge each PR into that base separately.
 - When choosing a release version, follow the repo's release guide and recent tag history instead of inferring semver from the commit type, and ask when the guide says to.
 - When naming branches, MRs, or tickets in a report, lead with the feature name (e.g. "price editing") and keep the ticket ID as a secondary reference.
@@ -43,6 +43,7 @@
 ### UI & Browser
 
 - When changing frontend UI, take a screenshot, open the exact file with `view_image` to verify it isn't stale, and show it to the user.
+- When sending a verification screenshot, inspect it for layout anomalies (wrong position, size, gaps, clipping) and explain or fix any before sending; never present an odd-looking frame as proof.
 - When asked to use the agent browser, drive it directly rather than substituting a scripted headless check; when a local app needs a signed-in session, drive the user's real browser with the `browse` CLI/MCP instead of the preview browser.
 - When the user says "keep previous UI", restore the exact previous visuals and add only the explicitly confirmed behavior.
 - When a change is scoped to named screens, keep the diff to those screens without restructuring shared components or swapping tokens for literals.
