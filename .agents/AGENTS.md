@@ -30,17 +30,22 @@
 ### Workflow & Delegation
 
 - When recording plans, tickets, or PR screenshots, use GitHub Issues and attachments/external artifacts rather than committing planning docs, local trackers, or screenshot-only branches.
+- When writing or editing a repo's `AGENTS.md`, keep it short and focused on coding conventions, verification commands, and pointers—no project goals, non-goals, or skills catalogs.
+- When a rule can be enforced mechanically (types, linters, compiler checks, tests), encode it there and delete the prose from agent docs.
 - When publishing an issue, read it back and verify its body was saved.
 - When deciding whether to split, defer, or stack work, never cite diff size or "reviewability" as a reason, since agents review PRs; decide on design, risk, and dependencies only.
 - When a required CLI (e.g., `gh`) is missing or unauthenticated, ask the user before installing or authenticating.
 - When a repo tool (formatter, linter, checker) fails or breaks files outside my change, fix the root cause in the same turn instead of reverting and only reporting it.
 - When checking a shared dependency, inspect its owning repo and consumers before concluding something is missing.
-- When delegating work, use GLM 5.3 Flash rather than GLM 5.3; when using Luna for implementation, do research and architectural planning in the parent and delegate only approved code work.
 - When dividing refactors among subagents, give each a small feature-owned scope with disjoint files, sequence dependent work, and serialize integration commits.
 - When explaining product terminology, lead with the business concept first and code labels second, keeping distinct concepts separate.
+- When explaining a technical decision to me, lead with the answer in one plain sentence, then the reason in plain words; avoid stacking tool names and jargon into long sentences.
 - When drafting a message I will send as myself, match a sample of my own text for that recipient: plain, short sentences that state what changed and why, without report-style padding or slang I don't use there; ask for a sample if none is given.
 
 ### UI & Browser
+
+- When I ask you to drive my browser, use only `browse`; if it isn't connected, stop and say so instead of falling back to the preview browser.
+- When installing a CLI tool from WSL, install the Linux build inside WSL; touch the Windows side only for what must live there (e.g. a Chrome extension), never the tool itself unless I ask.
 
 - When changing frontend UI, take a screenshot, open the exact file with `view_image` to verify it isn't stale, and show it to the user.
 - When sending a verification screenshot, inspect it for layout anomalies (wrong position, size, gaps, clipping) and explain or fix any before sending; never present an odd-looking frame as proof.
@@ -56,6 +61,7 @@
 ### Code & Architecture
 
 - When extending a codebase, match the nearest feature package's file layout, test layout, and conventions (including code inherited from another branch); introduce a new pattern only when the existing one cannot meet a requirement.
+- When scaffolding a new suite or feature, establish a minimal skeleton with strict, predictable naming and folder layout first so later work follows one pattern.
 - When writing TypeScript, use inferred or validated types without `any`, type assertions, or non-null assertions; reserve `unknown` for untrusted boundaries and narrow it immediately.
 - When splitting a component into a directory, a barrel `index.tsx` is fine for one cohesive component family; avoid barrels that aggregate unrelated modules.
 - When structuring backend services, reuse shared domain/model types directly (no duplicate structs, local type aliases, or single-implementation interfaces) and own DB transactions in the repository layer rather than passing transaction callbacks into services.
@@ -71,6 +77,7 @@
 ### Verification
 
 - When building or changing a feature, add no unit tests and tell implementers not to, unless I explicitly ask for one; verify with typecheck, lint, format, the existing suite, and browser checks instead.
+- When writing or auditing tests, test real behavior rather than mocks, and remove mock-only or redundant low-value cases.
 
 - When verifying a build, require the complete command to exit successfully; compilation output alone does not prove the build passed.
 - When quoting compiler, test, or tool output in a commit message, issue comment, or ledger, run the command in the same turn and paste what it printed.
