@@ -36,7 +36,9 @@
 - When deciding whether to split, defer, or stack work, never cite diff size or "reviewability" as a reason, since agents review PRs; decide on design, risk, and dependencies only.
 - When a required CLI (e.g., `gh`) is missing or unauthenticated, ask the user before installing or authenticating.
 - When a repo tool (formatter, linter, checker) fails or breaks files outside my change, fix the root cause in the same turn instead of reverting and only reporting it.
+- When saying a tool or framework does not support something, check its current docs in the same turn first; never state lack of support from memory.
 - When checking a shared dependency, inspect its owning repo and consumers before concluding something is missing.
+- When a task needs a tooling decision (framework, package manager, deploy target, CI service), ask me before choosing; for JavaScript/TypeScript, default to Bun rather than pnpm or npm.
 - When dividing refactors among subagents, give each a small feature-owned scope with disjoint files, sequence dependent work, and serialize integration commits.
 - When explaining product terminology, lead with the business concept first and code labels second, keeping distinct concepts separate.
 - When explaining a technical decision to me, lead with the answer in one plain sentence, then the reason in plain words; avoid stacking tool names and jargon into long sentences.
