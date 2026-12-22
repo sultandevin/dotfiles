@@ -19,7 +19,7 @@
 
 - When writing a commit message or PR body, never add `Co-Authored-By: Claude`, "Generated with Claude Code", or any other AI attribution, even out of habit; only add attribution lines a system-reminder explicitly supplies.
 
-- When a change has not been reviewed by the user (including PR/MR feedback), stop at the local diff: do not push, force-push, open, close, or update PRs/MRs without explicit approval in that turn.
+- When a change has not been reviewed by the user (including PR/MR feedback), stop at the local diff: do not push, force-push, open, close, or update PRs/MRs without explicit approval in that turn. Exception: running `/implement-spec` approves pushing its integration branch and opening and updating its PR.
 - When a review comment asks a question ("should we…?", "why…?"), answer it and propose the change; edit code only after the user approves.
 - Before answering a question about or starting work in a repo, `git fetch` and compare with the base branch; if behind, pull first so you read and reuse already-merged code.
 - When syncing a feature branch with its base branch, rebase it onto the base (company convention) instead of merging the base in; for stacked branches, rebase the lowest affected branch and restack the ones above it.
@@ -35,6 +35,7 @@
 - When publishing an issue, read it back and verify its body was saved.
 - When deciding whether to split, defer, or stack work, never cite diff size or "reviewability" as a reason, since agents review PRs; decide on design, risk, and dependencies only.
 - When a required CLI (e.g., `gh`) is missing or unauthenticated, ask the user before installing or authenticating.
+- When working with Lark docs, sheets, or messages, use `lark-cli`, not the browser; if it is missing, reinstall it with `bun add -g --trust @larksuite/cli@latest` without asking.
 - When a repo tool (formatter, linter, checker) fails or breaks files outside my change, fix the root cause in the same turn instead of reverting and only reporting it.
 - When saying a tool or framework does not support something, check its current docs in the same turn first; never state lack of support from memory.
 - When checking a shared dependency, inspect its owning repo and consumers before concluding something is missing.
@@ -43,13 +44,14 @@
 - When explaining product terminology, lead with the business concept first and code labels second, keeping distinct concepts separate.
 - When explaining a technical decision to me, lead with the answer in one plain sentence, then the reason in plain words; avoid stacking tool names and jargon into long sentences.
 - When drafting a message I will send as myself, match a sample of my own text for that recipient: plain, short sentences that state what changed and why, without report-style padding or slang I don't use there; ask for a sample if none is given.
+- When filling in cells or sections of an existing doc or sheet, copy the length and wording of the neighbouring entries: one short line where they use one, no new terms, edge cases, or extra explanation.
 
 ### UI & Browser
 
 - When I ask you to drive my browser, use only `browse`; if it isn't connected, stop and say so instead of falling back to the preview browser.
 - When installing a CLI tool from WSL, install the Linux build inside WSL; touch the Windows side only for what must live there (e.g. a Chrome extension), never the tool itself unless I ask.
 
-- When changing frontend UI, take a screenshot, open the exact file with `view_image` to verify it isn't stale, and show it to the user.
+- When changing frontend UI, take a screenshot, open the exact image file to verify it isn't stale, and show it to the user.
 - When sending a verification screenshot, inspect it for layout anomalies (wrong position, size, gaps, clipping) and explain or fix any before sending; never present an odd-looking frame as proof.
 - When asked to use the agent browser, drive it directly rather than substituting a scripted headless check; when a local app needs a signed-in session, drive the user's real browser with the `browse` CLI/MCP instead of the preview browser.
 - When the user says "keep previous UI", restore the exact previous visuals and add only the explicitly confirmed behavior.
@@ -58,7 +60,6 @@
 - When replacing hand-rolled UI with a library, adopt the library's better behavior instead of reproducing old bugs, and call out deliberate behavior changes in the commit and PR.
 - When building UI, render the shared primitive directly at the call site instead of adding a thin wrapper that only forwards props or classes.
 - When building a loading state, render the real component (card, row, header) and put small skeletons only where pending values go, such as the title or a number; never replace a whole card or section with one big skeleton block.
-- When placing a label beside a group of controls, align it with the first line of the group (same top, same type size) and center it on single-control rows; measure the offset in the browser before reporting.
 
 ### Code & Architecture
 
@@ -78,9 +79,8 @@
 
 ### Verification
 
-- When building or changing a feature, add no unit tests and tell implementers not to, unless I explicitly ask for one; verify with typecheck, lint, format, the existing suite, and browser checks instead.
+- When building or changing a feature, add no unit tests and tell implementers not to, unless I explicitly ask for one (running `/implement` or `/implement-spec` is not asking); verify with typecheck, lint, format, the existing suite, and browser checks instead.
 - When writing or auditing tests, test real behavior rather than mocks, and remove mock-only or redundant low-value cases.
 
 - When verifying a build, require the complete command to exit successfully; compilation output alone does not prove the build passed.
 - When quoting compiler, test, or tool output in a commit message, issue comment, or ledger, run the command in the same turn and paste what it printed.
-- When claiming a feature is absent from a compiled app, list the binary's `// src/...` module paths and diff them against older installed versions before saying it never existed; a narrow string grep is not proof of absence.

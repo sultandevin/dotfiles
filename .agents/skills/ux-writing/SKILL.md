@@ -1,6 +1,6 @@
 ---
 name: ux-writing
-description: Write and review the words in an interface like a senior content designer — buttons that say the verb and the thing ("Save changes", "Delete project", "Pay $240", never "OK", "Submit", "Yes" or "Click here"), errors that say what happened and how to fix it in two sentences or fewer (never "Something went wrong", "Invalid input", "Error 402" or error.message on screen), destructive confirmations whose title names the action and the thing ("Delete “Q4 roadmap”?"), whose body says what goes with it and whose button repeats the verb, with no "Are you sure?" ever, and undo instead of a dialog when the action can be reversed; empty states that say what goes here and offer the next step; toasts that lead with the thing and a past-tense verb ("Ada Lin removed from Design" with Undo, never "Success!"); one name per concept across the whole product (sign in or log in, never both) kept in a glossary; Sentence case for buttons, titles, menus, tabs and labels; front-loaded sentences (the first two words carry the meaning); numbers as numerals; no "please" in controls; contractions; inclusive words (allowlist, not whitelist); real plurals with Intl.PluralRules instead of "file(s)"; placeholders that show an example instead of instructions; a word and character budget per role that leaves room for translation; and the tone for each moment (success, routine, waiting, error, destructive, onboarding). Ships a zero-dependency copy linter and builder (lint, fix, confirm, error, empty, toast, button, plural, glossary, scan, overlay) that flags every miss with a suggested rewrite, and a checker that finds vague buttons, generic errors, "Are you sure?", Title Case, "please", inconsistent terms and "(s)" plurals in JSX, Vue, Svelte, HTML and locale files. Use when writing, editing or reviewing any user-facing string — buttons, CTAs, links, dialogs, alerts, form errors, validation messages, toasts, empty states, onboarding, settings, menus, tooltips, placeholders, en.json or other locale files — and whenever the user says the copy "feels off", "is confusing", "sounds robotic", "users don't know what this button does", asks for microcopy, UX writing, content design, a voice and tone guide, a glossary or terminology list, better error messages, a confirmation dialog, empty state copy, or "make this sound better", even if they never say "writing".
+description: Write and review the words in an interface, such as buttons, links, dialogs, form errors, toasts, empty states, onboarding, tooltips, placeholders and locale files. Includes a copy linter, string builders and a glossary format. Use when writing, editing or reviewing any user-facing string, when the user asks for UX writing, microcopy, a voice guide or a terminology list, or when they say copy is confusing, robotic or off.
 ---
 
 # UX writing
@@ -23,7 +23,7 @@ This skill writes every string from the same few rules: **say what happens, in t
 | A search or filter found nothing | What didn't match, in quotes, and the way out | title + 1 sentence + "Clear filters" | `empty({ things, query })` |
 | Waiting | What's happening and how far along, honestly: "Uploading 3 of 12 files…" | 1 line | — |
 
-Out of scope here, and owned by sibling skills: the casing *system* for a product that has chosen something other than Sentence case (ui-casing: this skill defaults to Sentence case and defers to its `ui-casing.json`), where an error appears, how it's announced and how the form recovers (error-ux and form-flow), the layout and illustration of empty states (proactive-emptystates), number, date, currency and relative-time formats (data-formatting), text expansion and right-to-left layouts (i18n-layout), and how a changing label animates (text-motion).
+Out of scope here: where an error appears and how the form recovers, the layout and illustration of empty states, number, date and currency formats, right-to-left layouts, and how a changing label animates. This skill defaults to Sentence case; if the project has a `ui-casing.json`, follow that instead.
 
 ### The numbers, and why
 
@@ -44,7 +44,7 @@ Out of scope here, and owned by sibling skills: the casing *system* for a produc
 - **Empty states point forward.** What goes here, why it's worth it, and one button that makes the first one: "No projects yet. Projects keep your team’s tasks, docs and files in one place. Create project". Never "No data", "Nothing here" or a blank panel. A filtered empty state says what didn't match ("No projects match “zoom”") and offers the way back ("Clear filters").
 - **Toasts say what was done to what.** Thing first, past-tense verb, then where: "Ada Lin removed from Design", "3 files moved to Archive". "Success!", "Done", "Saved successfully" and "Operation completed" make people check whether it worked. Add Undo when it can be undone.
 - **One thing, one name.** Pick one word per concept and use it in every string, screen, email and doc: sign in (not log in, login, log on), sign out, email (not e-mail), workspace or organization or team (one of them). The verb pairs mean different things: **delete** is gone for good, **remove** takes something out of a container that still exists ("Remove from Design"), **archive** hides it and can be undone. Write the glossary into `ux-writing.json` at the repo root; the checker enforces it.
-- **Sentence case.** Buttons, titles, headings, menus, tabs, labels, placeholders: only the first word and names are capitalized. "Delete account", not "Delete Account". It reads faster, it looks calmer, and nobody has to decide whether "to" or "With" gets a capital. Names keep their case ("Connect GitHub", "Pro plan"); list your product's names in the glossary so the rule doesn't lowercase them. If the product has chosen another casing, ui-casing owns that rule; follow it.
+- **Sentence case.** Buttons, titles, headings, menus, tabs, labels, placeholders: only the first word and names are capitalized. "Delete account", not "Delete Account". It reads faster, it looks calmer, and nobody has to decide whether "to" or "With" gets a capital. Names keep their case ("Connect GitHub", "Pro plan"); list your product's names in the glossary so the rule doesn't lowercase them. If the product has chosen another casing, follow it.
 - **Front-load.** Start with the words that matter. Cut "In order to" (→ "To"), "Please note that", "It looks like", "Unfortunately", "You can", "There is/are". A sentence that starts with filler is a sentence whose first two words are wasted.
 - **Write like a person.** Contractions ("can’t", "don’t", "you’ll"), active voice, "you" for the user, "we" sparingly for the product. Use typographic apostrophes and quotes (’ “ ”) and a real ellipsis (…) in UI copy.
 - **Inclusive words.** allowlist and blocklist (not whitelist and blacklist), primary and replica (not master and slave), placeholder (not dummy), quick check (not sanity check), legacy (not grandfathered), everyone (not guys). Cut "simply", "just", "easy", "obviously": to someone who is stuck they say it should have been easy.
@@ -74,13 +74,10 @@ It reads every button, link, menu item, heading, dialog title, label, placeholde
 
 ### 2. Write the glossary and the voice, once
 
-Before rewriting strings, write `ux-writing.json` at the repo root (start from `examples/ux-writing.json`): the product's word for each concept and the variants it replaces, the names that keep their capitals, and the folders to skip. Pick the word most of the product already uses unless it's wrong; the checker's `terms` section says how often each variant appears. Add a short "UI writing" section to `CLAUDE.md` / `AGENTS.md` that points at it, so every future change follows it:
+Before rewriting strings, write `ux-writing.json` at the repo root (start from `examples/ux-writing.json`): the product's word for each concept and the variants it replaces, the names that keep their capitals, and the folders to skip. Pick the word most of the product already uses unless it's wrong; the checker's `terms` section says how often each variant appears. The checker enforces these rules, so add only a pointer to `CLAUDE.md` / `AGENTS.md`:
 
 ```markdown
-## UI writing
-Buttons are the verb and the thing ("Save changes"), errors say what happened and how to fix it, no "Are you sure?",
-Sentence case, numerals, no "please" in controls. Terms and names: ux-writing.json. Check with
-`node scripts/check-ux-writing.mjs src`.
+UI copy: terms and names are in `ux-writing.json`; check with `node scripts/check-ux-writing.mjs src`.
 ```
 
 ### 3. Rewrite with the builders
@@ -139,7 +136,7 @@ State what you could not check (the emails, the marketing site, translated local
 - **"OK" that's right.** A notice with nothing to decide ("Your export is ready") can close with "Got it" or "Close"; an OS-style alert may need "OK" by platform convention. That's a `?` to accept, not a rule to break silently.
 - **Short languages, long words.** Japanese and Chinese strings are shorter, German compounds longer; the character budgets are for English source. Leave the button room to grow instead of truncating translations.
 - **Dynamic strings.** "Delete {name}?" is fine; "Delete " + name + "?" isn't (word order changes). Use one message with placeholders and ICU plurals; the checker reads `{{name}}`, `{name}` and `%{name}` as placeholders.
-- **Voice products and chat.** Agent and assistant copy follows the same rules for its buttons, errors and confirmations; the agent's own replies are agent-chat's concern.
+- **Voice products and chat.** Agent and assistant copy follows the same rules for its buttons, errors and confirmations; the agent's own replies are out of scope.
 - **UK English.** The default term groups are spelling-neutral; add "canceled" or "cancelled", "organization" or "organisation" to the glossary as the product chose.
 
 ## Runtime reference
