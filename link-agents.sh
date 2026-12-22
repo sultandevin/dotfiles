@@ -43,7 +43,6 @@ fi
 # 1. Link global AGENTS.md / CLAUDE.md instructions
 for path in \
     "$TARGET/AGENTS.md" \
-    "$HOME/AGENTS.md" \
     "$HOME/.codex/AGENTS.md" \
     "$HOME/.pi/agent/AGENTS.md" \
     "$HOME/.config/opencode/AGENTS.md" \
