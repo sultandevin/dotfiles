@@ -41,6 +41,7 @@
 - When checking a shared dependency, inspect its owning repo and consumers before concluding something is missing.
 - When a task needs a tooling decision (framework, package manager, deploy target, CI service), ask me before choosing; for JavaScript/TypeScript, default to Bun rather than pnpm or npm.
 - When dividing refactors among subagents, give each a small feature-owned scope with disjoint files, sequence dependent work, and serialize integration commits.
+- When looping with a reviewer, stop after three rounds or when only nits remain, unless I set another limit.
 - When explaining product terminology, lead with the business concept first and code labels second, keeping distinct concepts separate.
 - When explaining a technical decision to me, lead with the answer in one plain sentence, then the reason in plain words; avoid stacking tool names and jargon into long sentences.
 - When drafting a message I will send as myself, match a sample of my own text for that recipient: plain, short sentences that state what changed and why, without report-style padding or slang I don't use there; ask for a sample if none is given.
@@ -64,6 +65,7 @@
 ### Code & Architecture
 
 - When extending a codebase, match the nearest feature package's file layout, test layout, and conventions (including code inherited from another branch); introduce a new pattern only when the existing one cannot meet a requirement.
+- When implementing, start with the smallest diff that solves the request; list other improvements at the end instead of building them.
 - When scaffolding a new suite or feature, establish a minimal skeleton with strict, predictable naming and folder layout first so later work follows one pattern.
 - When writing TypeScript, use inferred or validated types without `any`, type assertions, or non-null assertions; reserve `unknown` for untrusted boundaries and narrow it immediately.
 - When splitting a component into a directory, a barrel `index.tsx` is fine for one cohesive component family; avoid barrels that aggregate unrelated modules.
