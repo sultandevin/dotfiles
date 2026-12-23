@@ -45,7 +45,6 @@ for path in \
     "$TARGET/AGENTS.md" \
     "$HOME/.codex/AGENTS.md" \
     "$HOME/.pi/agent/AGENTS.md" \
-    "$HOME/.config/opencode/AGENTS.md" \
     "$HOME/.claude/CLAUDE.md"
 do
     if [[ -e "$path" && ! -L "$path" ]]; then
